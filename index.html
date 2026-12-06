@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Major Revision — Comic</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bangers&family=Patrick+Hand&display=swap&subset=latin-ext" rel="stylesheet">
+<style>
+/* VOICE: affectionate birthday comic, thriller-to-relief, read page by page.
+   IDEA: a printed graphic novel laid on a reading table: inked panels, speech balloons, caption boxes, SFX.
+   PICTURE: each page is the picture — the storyboard frames as inked panels with balloons and phone-screen insets.
+   COLOUR and TYPE: paper/ink stage; Act I cold blue night, Act II warm Venetian gold; signal red for alarms, cyan for the Digital Twin. Bangers for titles and SFX, Patrick Hand for balloons.
+   LAYOUT: one page per screen, native horizontal snap scroller, arrows/keys/taps; panels stack on portrait screens. */
+:root{color-scheme:light dark;--bg:light-dark(#e8dfca,#14120f);--ink:light-dark(#1b1712,#efe7d6);--dim:light-dark(#6b5f4c,#a99d87);--red:#e3342f;--cy:#5fe3f0;--gold:#f2b544}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.35 "Patrick Hand",system-ui,sans-serif;overflow:hidden;display:flex;flex-direction:column}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<style>
+.top{display:flex;align-items:center;gap:12px;padding:8px max(2vw,12px);flex:none}
+.top h1{font:400 26px/1 Bangers,Impact,sans-serif;letter-spacing:.5px;margin:0;white-space:nowrap}
+.top .lab{color:var(--dim);font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1}
+.top .ct{font:400 20px/1 Bangers,sans-serif;white-space:nowrap}
+.btn{font:400 20px/1 Bangers,sans-serif;letter-spacing:.5px;min-width:44px;min-height:44px;padding:0 14px;border:3px solid var(--ink);background:transparent;color:var(--ink);border-radius:10px;cursor:pointer;box-shadow:3px 3px 0 var(--ink)}
+.btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+.btn:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.btn:disabled{opacity:.35;cursor:default}
+@media(max-width:600px){.top .lab{display:none}.top h1{font-size:22px;flex:1}}
+</style>
+<header class="top">
+  <h1>Major Revision</h1>
+  <div class="lab" id="lab">Comics edition</div>
+  <span class="ct" id="ct">1 / 1</span>
+  <button class="btn" id="fs" title="Ecran complet" aria-label="Ecran complet">⤢</button>
+</header>
+
+<style>
+.deck{flex:1;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scroll-behavior:smooth;container:deck/size;scrollbar-width:none}
+.deck::-webkit-scrollbar{display:none}
+.page{flex:0 0 100%;height:100%;scroll-snap-align:start;scroll-snap-stop:always;display:grid;place-items:center;padding:6px max(2vw,10px)}
+.sheet{--ar:1.778;width:min(96cqw,calc(92cqh*var(--ar)));aspect-ratio:var(--ar);display:grid;gap:clamp(4px,.8cqw,10px);background:#fffdf6;padding:clamp(4px,.8cqw,10px);border:3px solid #111;box-shadow:6px 7px 0 rgba(0,0,0,.35)}
+.l-one{grid-template-columns:1fr}
+.l-two{--ar:3.6;grid-template-columns:1fr 1fr}
+.l-three,.l-threer{--ar:2.667;grid-template-columns:2fr 1fr;grid-template-rows:1fr 1fr}
+.l-three>.pn:first-child{grid-row:span 2}
+.l-threer{grid-template-columns:1fr 2fr}
+.l-threer>.pn:nth-child(3){grid-row:1/3;grid-column:2}
+@container deck (aspect-ratio < 1.25){
+  .l-two{--ar:.889;grid-template-columns:1fr}
+  .l-three,.l-threer{--ar:.593;grid-template-columns:1fr;grid-template-rows:repeat(3,1fr)}
+  .l-three>.pn:first-child,.l-threer>.pn:nth-child(3){grid-row:auto;grid-column:auto}
+  .pn.sm{--fs:2.1cqw}
+}
+.pn{position:relative;overflow:hidden;border:3px solid #111;background:#111;container-type:inline-size;--fs:2.05cqw}
+.pn.sm{--fs:3.1cqw}
+.pn>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:contrast(1.06) saturate(1.08)}
+.pn::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(rgba(0,0,0,.18) 1px,transparent 1.3px) 0 0/5px 5px;mix-blend-mode:multiply;opacity:.35}
+.ov{position:absolute;left:var(--x);top:var(--y);width:var(--w);z-index:2;font-size:clamp(11px,var(--fs),30px);transform:scale(.6);opacity:0;transition:transform .35s cubic-bezier(.3,1.6,.5,1),opacity .25s;transition-delay:var(--d,.15s)}
+.on .ov{transform:none;opacity:1}
+.b{background:#fff;color:#111;border:2.5px solid #111;border-radius:1.4em;padding:.55em .8em;line-height:1.25}
+.b.bl::before,.b.bl::after,.b.br::before,.b.br::after,.b.tl::before,.b.tl::after{content:"";position:absolute;width:0;height:0;border-style:solid}
+.b.bl::before{left:14%;bottom:-.95em;border-width:.95em .9em 0 0;border-color:#111 transparent transparent}
+.b.bl::after{left:calc(14% + 3px);bottom:-.62em;border-width:.68em .62em 0 0;border-color:#fff transparent transparent}
+.b.br::before{right:14%;bottom:-.95em;border-width:.95em 0 0 .9em;border-color:#111 transparent transparent}
+.b.br::after{right:calc(14% + 3px);bottom:-.62em;border-width:.68em 0 0 .62em;border-color:#fff transparent transparent}
+.b.tl::before{left:14%;top:-.95em;border-width:0 .9em .95em 0;border-color:transparent transparent #111}
+.b.tl::after{left:calc(14% + 3px);top:-.62em;border-width:0 .62em .68em 0;border-color:transparent transparent #fff}
+.b.think{border-radius:50%;padding:.9em 1.2em;text-align:center;font-style:italic}
+.b.think::before,.b.think::after{content:"";position:absolute}
+.b.think::before{left:12%;bottom:-1.1em;width:.9em;height:.9em;border:2.5px solid #111;border-radius:50%;background:#fff}
+.b.think::after{left:5%;bottom:-1.9em;width:.5em;height:.5em;border:2.5px solid #111;border-radius:50%;background:#fff}
+.b.dg{background:#0d1c25;color:#cdf7ff;border-color:var(--cy);box-shadow:0 0 .8em rgba(95,227,240,.45)}
+.b.dg.bl::before,.b.dg.br::before,.b.dg.tl::before{border-top-color:var(--cy);border-bottom-color:var(--cy)}
+.b.dg.bl::after,.b.dg.br::after,.b.dg.tl::after{border-top-color:#0d1c25;border-bottom-color:#0d1c25}
+.b.dg small{display:block;font-size:.7em;color:var(--cy);margin-bottom:.2em}
+.who{display:block;font:400 .75em/1 Bangers,sans-serif;letter-spacing:.5px;color:#7a6a52;margin-bottom:.2em}
+.cap{background:#ffe27a;color:#111;border:2.5px solid #111;padding:.45em .7em;line-height:1.25;box-shadow:.2em .2em 0 #111}
+.cap.cold{background:#cfe3f2}.cap.warm{background:#ffd79a}
+.sfx{font:400 calc(var(--fs)*2.2)/1 Bangers,Impact,sans-serif;color:var(--c,#ffd23f);-webkit-text-stroke:.06em #111;text-shadow:.07em .07em 0 #111;transform:rotate(var(--r,-8deg)) scale(.6);width:auto;white-space:nowrap}
+.on .sfx{transform:rotate(var(--r,-8deg))}
+.ins{border:3px solid #fff;outline:2.5px solid #111;box-shadow:.4em .5em 0 rgba(0,0,0,.55);transform:rotate(var(--r,2deg)) scale(.6)}
+.on .ins{transform:rotate(var(--r,2deg))}
+.ins img{display:block;width:100%}
+.ul{list-style:none;margin:0;padding:.55em .8em;background:#0d1c25;color:#cdf7ff;border:2.5px solid var(--cy);border-radius:.6em;line-height:1.4}
+.ul li::before{content:"✓ ";color:#7df0a8}
+</style>
+<style>
+.card{display:grid;place-items:center;text-align:center;padding:clamp(12px,3cqw,48px);color:#fff;position:relative;overflow:hidden;container-type:inline-size}
+.card.night{background:radial-gradient(120% 90% at 50% 40%,#1d2b3a,#05080c)}
+.card.gold{background:radial-gradient(120% 90% at 50% 35%,#ffd58a,#d9822b 60%,#7b3a14)}
+.card.black{background:#070707}
+.card .k{font:400 clamp(16px,2.2cqw,28px)/1 Bangers,sans-serif;letter-spacing:2px;opacity:.85}
+.card .t{font:400 clamp(40px,9cqw,120px)/.95 Bangers,Impact,sans-serif;letter-spacing:1px;margin:.15em 0;text-shadow:.05em .05em 0 #000}
+.card .s{font-size:clamp(16px,2.4cqw,30px);max-width:34em;margin:0 auto}
+.card svg{width:min(80%,700px);height:auto;margin:.6em auto 0;display:block}
+.card .ekg{fill:none;stroke:var(--red);stroke-width:4;stroke-dasharray:900;stroke-dashoffset:900}
+.on .card .ekg{animation:ekg 2.4s ease-out forwards .2s}
+@keyframes ekg{to{stroke-dashoffset:0}}
+.card .stamp{display:inline-block;border:.12em solid var(--red);color:var(--red);font:400 clamp(30px,6.5cqw,90px)/1 Bangers,sans-serif;padding:.1em .35em;transform:rotate(-6deg) scale(1.6);opacity:0;transition:.4s cubic-bezier(.3,1.6,.5,1) .3s}
+.on .card .stamp{transform:rotate(-6deg);opacity:1}
+.card .shot{width:min(78%,820px);margin:0 auto;border:3px solid #fff;box-shadow:.4em .5em 0 rgba(0,0,0,.6)}
+.cover .ttl{left:4%;top:5%;width:58%;--fs:2cqw}
+.cover .ttl b{display:block;font:400 clamp(34px,10cqw,150px)/.88 Bangers,Impact,sans-serif;color:#ffd23f;-webkit-text-stroke:.03em #111;text-shadow:.05em .06em 0 #111}
+.cover .ttl i{display:block;font:400 clamp(16px,3cqw,44px)/1 Bangers,sans-serif;color:#fff;text-shadow:.06em .06em 0 #111;font-style:normal;letter-spacing:2px}
+.foot{display:flex;justify-content:center;align-items:center;gap:10px;padding:6px 10px 10px;flex:none}
+.dots{display:flex;gap:5px;flex-wrap:wrap;justify-content:center;max-width:60vw}
+.dots button{width:12px;height:12px;min-width:0;border-radius:50%;border:2px solid var(--ink);background:transparent;padding:0;cursor:pointer}
+.dots button[aria-current=true]{background:var(--red);border-color:var(--red)}
+@media(max-width:600px){.dots{display:none}}
+</style>
+<main class="deck" id="deck" aria-label="Pagini comic"></main>
+<nav class="foot">
+  <button class="btn" id="prev" aria-label="Pagina anterioară">‹ Înapoi</button>
+  <div class="dots" id="dots"></div>
+  <button class="btn" id="next" aria-label="Pagina următoare">Înainte ›</button>
+</nav>
+
+<script>
+{
+const S=(t,x,y,w,cls='',who='',d)=>({k:'b',t,x,y,w,cls,who,d});
+const P=[
+ {lab:'Coperta',html:`<div class="sheet l-one"><div class="pn cover"><img src="img/p20.jpg" alt="Taxi de lemn pe laguna Veneției">
+   <div class="ov ttl" style="--x:36%;--y:4%;--w:62%"><i>LTDS × INOV-AI Lab prezintă</i><b>MAJOR<br>REVISION</b><i>The Movie · Comics edition</i></div>
+   <div class="ov cap warm" style="--x:4%;--y:82%;--w:44%;--d:.5s">O premoniție pentru 8 decembrie 2027. Ce-ar fi dacă viitorul ți-ar da înapoi timpul?</div></div></div>`},
+ {lab:'Actul I · Realitatea',html:`<div class="sheet l-one"><div class="card night"><div><div class="k">Actul I · Realitatea</div><div class="t">8 DECEMBRIE 2026</div><div class="s">O dimineață rece de iarnă. Telefonul începe să vibreze…</div>
+   <svg viewBox="0 0 700 120" aria-hidden="true"><path class="ekg" d="M0 70H230l18-30 22 60 30-95 26 115 22-50h40l16-25 20 45 26-80 24 90 18-30H700"/></svg></div></div></div>`},
+ {lab:'Actul I · Acasă, 07:02',l:'one',p:[{img:'p01',alt:'Profesorul se trezește speriat în pat',o:[
+   S('De ce nu sunt gata referatele? Oare modelele studenților sunt pregătite?','50%','6%','44%','bl','Profesorul'),
+   {k:'sfx',t:'BZZZT! BZZZT!',x:'60%',y:'45%',r:'-10deg',d:'.5s'},
+   {k:'ins',img:'ui_lock2026',x:'52%',y:'70%',w:'44%',r:'-2deg',d:'.7s'}]}]},
+ {lab:'Actul I · Agenda imposibilă',l:'one',p:[{img:'p02',alt:'Profesorul cu fața în palme pe marginea patului',o:[
+   {k:'ins',img:'ui_agenda',x:'53%',y:'7%',w:'43%',r:'2deg',d:'.15s'},
+   S('Nu se poate… când le mai fac și pe astea?','4%','5%','30%','br','Profesorul','.6s'),
+   {k:'sfx',t:'BUM-BUM… BUM-BUM',x:'44%',y:'78%',r:'-4deg',c:'#ff6b5e',d:'.9s'}]}]},
+ {lab:'Actul I · Contra cronometru',l:'three',p:[
+   {img:'p03',alt:'Profesorul privește geanta de sală lângă ușă',o:[
+     {k:'cap',t:'Geanta de sală așteaptă. Din nou.',x:'3%',y:'4%',w:'34%',cls:'cold'},
+     S('Nici astăzi nu mai ajung la sală…','52%','8%','40%','bl','Profesorul','.5s')]},
+   {img:'p04',sm:1,alt:'Profesorul la volan, cu telefonul la ureche',o:[S('Vlad! Ai ajuns în Eforie?','50%','6%','46%','bl','Profesorul')]},
+   {img:'p05',sm:1,alt:'Profesorul răspunde la un alt apel în mașină',o:[
+     {k:'sfx',t:'DRRRING!',x:'55%',y:'8%',r:'8deg'},S('Da, spuneți!','48%','58%','36%','tl','Profesorul','.5s')]}]},
+ {lab:'Actul I · LTDS, Eforie',l:'three',p:[
+   {img:'p07',alt:'O doctoriță îl oprește pe profesor pe hol',o:[
+     S('Domnule profesor, trebuie să discutăm urgent!','4%','4%','36%','br','Doctorița'),
+     S('Domnule profesor, avem o problemă cu studenții!','3%','70%','36%','','O altă voce, din hol','.6s')]},
+   {img:'p08',sm:1,alt:'Tehnicianul gesticulează lângă imprimantele 3D',o:[S('Nu am primit modelele pentru printare!','2%','3%','44%','br','Tehnician')]},
+   {img:'p09',sm:1,alt:'Tehnicianul arată un model dentar printat',o:[S('Și cele pe care le-am primit sunt greșite!','34%','3%','44%','bl','Tehnician','.4s')]}]},
+ {lab:'Actul I · Studenții',l:'two',p:[
+   {img:'p10',sm:1,alt:'Un student cu o tabletă',o:[S('Domnule profesor, am întârziat doar zece minute. De ce am primit absență?','26%','4%','42%','br','Student')]},
+   {img:'p11',sm:1,alt:'Un student cu rucsac, profesorul cu mâna pe frunte',o:[
+     S('Domnule profesor, când putem discuta despre lucrarea de diplomă?','36%','3%','40%','bl','Student','.4s'),
+     {k:'sfx',t:'DOMNULE PROFESOR!',x:'4%',y:'80%',r:'-5deg',c:'#fff',d:'.8s'}]}]},
+ {lab:'Actul I · Punctul de rupere, 12:30',l:'one',p:[{img:'p12',alt:'Profesorul îngrozit, ceasul de perete în spate',o:[
+   {k:'ins',img:'ui_notif',x:'62%',y:'5%',w:'35%',r:'3deg',d:'.15s'},
+   S('La 12 trebuia să fiu la curs…','55%','72%','36%','think','','.7s'),
+   {k:'sfx',t:'TIC-TAC',x:'4%',y:'6%',r:'-12deg',c:'#fff',d:'.4s'}]}]},
+ {lab:'Actul I · Hard cut',html:`<div class="sheet l-one"><div class="card black"><div><img class="shot" src="img/ui_editorial.jpg" alt="Editorial office: Major revision required, deadline today"><div class="stamp" style="margin-top:.5em">MAJOR REVISION!</div><div class="s" style="margin-top:.8em;opacity:.7">HARD CUT TO BLACK. … Liniște absolută.</div></div></div></div>`},
+ {lab:'Actul II · Premoniția',html:`<div class="sheet l-one"><div class="card gold"><div><div class="k" style="color:#3b1a06">Actul II · Premoniția</div><div class="t">8 DECEMBRIE 2027</div><div class="s" style="color:#3b1a06">Un an mai târziu. Soare, lemn lăcuit, apă albastră.</div></div></div></div>`},
+ {lab:'Actul II · Trezirea',l:'one',p:[{img:'p22',alt:'Profesorul ațipit într-o barcă venețiană',o:[
+   {k:'cap',t:'Un sunet ritmic. Nu e o inimă. E apa care lovește barca.',x:'56%',y:'6%',w:'40%',cls:'warm'},
+   {k:'ins',img:'ui_lock2027',x:'54%',y:'60%',w:'42%',r:'-2deg',d:'.6s'}]}]},
+ {lab:'Actul II · Revelația',l:'two',p:[
+   {img:'p21',sm:1,alt:'Vlad zâmbește în barcă',o:[S('Ți-am zis…','52%','8%','28%','bl','Vlad')]},
+   {img:'p13',sm:1,alt:'Vlad îi oferă profesorului o cafea',o:[S('La mulți ani!','37%','3%','26%','bl','Vlad','.5s')]}]},
+ {lab:'Actul II · Digital Twin',l:'one',p:[{img:'p14',alt:'Pe telefon apare dublura digitală a profesorului',o:[
+   {k:'ins',img:'ui_twin',x:'4%',y:'5%',w:'30%',r:'-2deg'},
+   S('<small>LTC · DIGITAL TWIN</small>Bună dimineața, domnule profesor. Rapoartele de reviewer pentru MDPI au fost finalizate și transmise cu aprobarea dumneavoastră.','4%','48%','50%','br dg','','.6s')]}]},
+ {lab:'Actul II · Digital Twin',l:'one',p:[{img:'p15',alt:'Profesorul privește telefonul peste umăr',o:[
+   S('<small>LTC · DIGITAL TWIN</small>Răspunsurile pentru major revision au fost trimise. Cele patru articole încărcate în noiembrie au fost acceptate spre publicare.','52%','6%','44%','bl dg')]}]},
+ {lab:'Actul II · Digital Twin',l:'one',p:[{img:'p16',alt:'Interfața asistentului pe telefon',o:[
+   S('<small>LTC · DIGITAL TWIN</small>Agenda academică a fost optimizată. Toate conflictele dintre cursuri și ședințe au fost eliminate. Feedback-ul studenților a fost centralizat: 99% dintre evaluări sunt excepționale.','50%','5%','46%','bl dg')]}]},
+ {lab:'Actul II · Digital Twin',l:'one',p:[{img:'p17',alt:'Dublura digitală zâmbește pe ecran',o:[
+   S('<small>LTC · DIGITAL TWIN</small>Sistemele de inteligență artificială dezvoltate în cadrul INOV-AI Lab gestionează acum procesele operaționale ale LTDS. Nu există nicio problemă care să necesite intervenția dumneavoastră.','48%','4%','48%','bl dg'),
+   {k:'ul',t:['Reviewer reports — Completed','Major revisions — Submitted','Manuscrise din noiembrie — 4 acceptate','Agenda — fără conflicte','Feedback studenți — 99% excelent','Intervenții necesare — 0'],x:'48%',y:'56%',w:'48%',d:'.7s'}]}]},
+ {lab:'Actul II · Digital Twin',l:'one',p:[{img:'p18',alt:'Profesorul ține telefonul cu dublura digitală',o:[
+   S('<small>LTC · DIGITAL TWIN</small>Astăzi este 8 decembrie. Este ziua dumneavoastră.','58%','5%','39%','bl dg'),
+   S('<small>LTC · DIGITAL TWIN</small>Bucurați-vă de fiecare moment și imaginați-vă că aceasta este cea mai frumoasă zi din viața dumneavoastră. La mulți ani, domnule profesor!','58%','40%','39%','tl dg','','.9s')]}]},
+ {lab:'Actul II · Timpul dăruit înapoi',l:'two',p:[
+   {img:'p23',sm:1,alt:'Profesorul zâmbește, cu Veneția în spate',o:[{k:'cap',t:'Pentru prima dată, nu mai trebuie să răspundă, să verifice sau să rezolve nimic.',x:'54%',y:'6%',w:'42%',cls:'warm'}]},
+   {img:'p19',sm:1,alt:'Profesorul își bea cafeaua, Vlad zâmbește lângă el',o:[{k:'cap',t:'Ridică ceașca de cafea. Vlad zâmbește lângă el.',x:'30%',y:'84%',w:'40%',cls:'warm',d:'.5s'}]}]},
+ {lab:'Final',l:'one',p:[{img:'p24',alt:'Profesorul și Vlad privesc spre Veneția, din spate',o:[
+   {k:'cap',t:'<span style="font:400 1.9em/1.05 Bangers,sans-serif;letter-spacing:1px">Unele viitoruri nu se prezic.<br>Se construiesc.</span>',x:'24%',y:'4%',w:'52%',cls:'warm'},
+   {k:'cap',t:'<span style="font:400 1.5em/1.1 Bangers,sans-serif;letter-spacing:1px">La mulți ani, domnule profesor!<br>La mulți ani, LTDS!</span><br>LTDS × INOV-AI Lab · 8 decembrie 2026',x:'22%',y:'64%',w:'56%',d:'.9s'}]}]},
+ {lab:'Scenă post-credit',html:`<div class="sheet l-one"><div class="card black"><div><div class="k" style="color:var(--red)">Scenă post-credit · DING!</div><img class="shot" src="img/ui_mdpi.jpg" alt="MDPI: invitație nouă de review. Digital Twin: invitație refuzată, motiv: ziua de naștere" style="margin-top:.6em"><div class="t" style="font-size:clamp(28px,5cqw,64px);color:#ffd23f;margin-top:.4em">HA-HA-HA!</div><div class="s" style="opacity:.75">Profesorul și Vlad râd în barcă.</div></div></div></div>`},
+ {lab:'Sfârșit',html:`<div class="sheet l-one"><div class="card black"><div><img class="shot" src="img/ui_title.jpg" alt="Major Revision: The Movie"><div class="t" style="font-size:clamp(36px,7cqw,96px);margin-top:.3em">SFÂRȘIT</div><div class="s" style="opacity:.6">O premoniție afectuoasă, ficțiune creată pentru ziua profesorului.</div></div></div></div>`}
+];
+const ov=o=>{const st=`--x:${o.x};--y:${o.y};${o.w?`--w:${o.w};`:''}${o.d?`--d:${o.d};`:''}${o.r?`--r:${o.r};`:''}${o.c?`--c:${o.c};`:''}`;
+ if(o.k==='b')return `<div class="ov b ${o.cls}" style="${st}">${o.who?`<span class="who">${o.who}</span>`:''}${o.t}</div>`;
+ if(o.k==='cap')return `<div class="ov cap ${o.cls||''}" style="${st}">${o.t}</div>`;
+ if(o.k==='sfx')return `<div class="ov sfx" style="${st}" aria-hidden="true">${o.t}</div>`;
+ if(o.k==='ins')return `<div class="ov ins" style="${st}"><img src="img/${o.img}.jpg" alt="Ecran de telefon"></div>`;
+ if(o.k==='ul')return `<ul class="ov ul" style="${st}">${o.t.map(x=>`<li>${x}</li>`).join('')}</ul>`;return ''};
+const pageHTML=p=>p.html||`<div class="sheet l-${p.l}">${p.p.map(n=>`<div class="pn${n.sm?' sm':''}"><img src="img/${n.img}.jpg" alt="${n.alt}" loading="lazy">${n.o.map(ov).join('')}</div>`).join('')}</div>`;
+const deck=document.getElementById('deck'),dots=document.getElementById('dots'),lab=document.getElementById('lab'),ct=document.getElementById('ct'),prev=document.getElementById('prev'),next=document.getElementById('next');
+deck.innerHTML=P.map((p,i)=>`<section class="page" id="pg${i}" aria-label="Pagina ${i+1}">${pageHTML(p)}</section>`).join('');
+dots.innerHTML=P.map((p,i)=>`<button aria-label="Pagina ${i+1}"></button>`).join('');
+const pages=[...deck.children];let cur=0;
+const go=i=>{i=Math.max(0,Math.min(P.length-1,i));pages[i].scrollIntoView({behavior:'smooth',block:'nearest',inline:'start'})};
+const show=i=>{cur=i;ct.textContent=`${i+1} / ${P.length}`;lab.textContent=P[i].lab;prev.disabled=i===0;next.disabled=i===P.length-1;
+ [...dots.children].forEach((d,j)=>d.setAttribute('aria-current',j===i));pages.forEach((p,j)=>p.classList.toggle('on',j===i));
+ const n=pages[i+1];if(n)n.querySelectorAll('img[loading]').forEach(m=>m.loading='eager')};
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting&&e.intersectionRatio>.6)show(pages.indexOf(e.target))}),{root:deck,threshold:[.6]});
+pages.forEach(p=>io.observe(p));show(0);
+prev.onclick=()=>go(cur-1);next.onclick=()=>go(cur+1);
+[...dots.children].forEach((d,j)=>d.onclick=()=>go(j));
+deck.addEventListener('click',e=>{if(e.target.closest('button'))return;const r=deck.getBoundingClientRect();go(e.clientX-r.left<r.width*.3?cur-1:cur+1)});
+addEventListener('keydown',e=>{if(['ArrowRight','PageDown',' '].includes(e.key)){e.preventDefault();go(cur+1)}else if(['ArrowLeft','PageUp'].includes(e.key)){e.preventDefault();go(cur-1)}else if(e.key==='Home')go(0);else if(e.key==='End')go(P.length-1)});
+addEventListener('resize',()=>pages[cur].scrollIntoView({block:'nearest',inline:'start'}));
+document.getElementById('fs').onclick=async()=>{try{document.fullscreenElement?await document.exitFullscreen():await document.documentElement.requestFullscreen()}catch(err){}};
+}
+</script>
+</body>
+</html>
